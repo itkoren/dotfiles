@@ -269,23 +269,26 @@ function initialize_os_env() {
     fi
 }
 
-# Function to reset chezmoi state before exiting
+# Offer to start over after a failure. The old config and source folders are
+# moved aside, never deleted, because the source can hold uncommitted edits.
 function reset_chezmoi_state() {
-  echo "An error occurred!"
-  yn="y" # If non-interactive, assume they want to skip
-  if ! is_ci_or_not_tty; then
-    read -p "Do you wish to reset chezmoi state? (y/n): " yn
-  fi
-  if [[ "$yn" =~ ^[Yy]$ ]]; then
+    local yn="n" dir backup
+    echo "An error occurred!"
+    if ! is_ci_or_not_tty; then
+        read -r -p "Do you wish to reset chezmoi state? (y/n): " yn
+    fi
+    if [[ ! "$yn" =~ ^[Yy]$ ]]; then
+        echo "Leaving chezmoi state..."
+        return 0
+    fi
     echo "Resetting chezmoi state..."
-    chezmoi state reset
-    rm -r * ~/.config/chezmoi/
-    rm -rf ~/.config/chezmoi
-    rm -r * ~/.local/share/chezmoi/
-    rm -rf ~/.local/share/chezmoi
-  else
-    echo "Leaving chezmoi state..."  
-  fi
+    for dir in "${HOME}/.config/chezmoi" "${HOME}/.local/share/chezmoi"; do
+        if [ -d "${dir}" ]; then
+            backup="${dir}.backup-$(date +%Y%m%d%H%M%S)"
+            mv "${dir}" "${backup}"
+            echo "Moved ${dir} to ${backup}"
+        fi
+    done
 }
 
 function run_chezmoi() {
@@ -365,7 +368,7 @@ function run_chezmoi() {
                 --use-builtin-git true \
                 --debug \
                 --verbose \
-                ${no_tty_option}; then
+                ${no_tty_option:+--no-tty --promptDefaults}; then
           reset_chezmoi_state
           exit 1  # Exit the script with a failure status
         fi
@@ -374,7 +377,7 @@ function run_chezmoi() {
             --force \
             --branch "${BRANCH_NAME}" \
             --use-builtin-git true \
-            ${no_tty_option}; then
+            ${no_tty_option:+--no-tty --promptDefaults}; then
           reset_chezmoi_state
           exit 1  # Exit the script with a failure status
         fi

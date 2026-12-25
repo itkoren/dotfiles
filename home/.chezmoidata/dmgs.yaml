@@ -1,0 +1,11 @@
+# Disk images that are downloaded and then installed on macOS.
+# .chezmoiexternal.toml.tmpl downloads them and the install-dmgs script installs only these files.
+---
+dmgs:
+  darwin:
+    - file: "TextSniper1.11.dmg"
+      url: "https://s3.amazonaws.com/textsniper.app/TextSniper1.11.dmg"
+    - file: "Triplo-AI-3.4.1-arm64.dmg"
+      url: "https://github.com/Elbruz-Technologies/triplo/releases/download/v3.4.1/Triplo-AI-3.4.1-arm64.dmg"
+    - file: "Strongsync.dmg"
+      url: "https://updates.expandrive.com/apps/strongsync/download_latest"

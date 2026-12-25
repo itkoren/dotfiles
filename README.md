@@ -45,6 +45,19 @@ bash install/macos/common/docker.sh
 
 Each installation script can be found under the [`./install`](https://raw.githubusercontent/itkoren/dotfiles/main/install) directory.
 
+## 🤖 Choosing Steps & Unattended Runs
+
+`chezmoi init` asks once which setup steps this machine should run and stores the answers under `[data.steps]` in `~/.config/chezmoi/chezmoi.toml`. `chezmoi apply` does not ask again.
+To change an answer, edit that section and run `chezmoi apply`. A step that is turned off is not marked as done, so it runs when you turn it on later.
+
+To apply only the ordinary config files, with no scripts and without unlocking 1Password:
+
+```shell
+DOTFILES_UNATTENDED=1 chezmoi apply --no-tty
+```
+
+This skips every script, `~/.config/age/key.txt` and `~/.config/zsh/.secrets.zsh`. Run a normal `chezmoi apply` at the machine for those.
+
 ## 🛠️ Update & Test 🧪
 
 Updating and testing the dotfiles follows [chezmoi's daily operations](https://www.chezmoi.io/user-guide/daily-operations/).

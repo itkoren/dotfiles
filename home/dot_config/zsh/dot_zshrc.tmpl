@@ -15,7 +15,8 @@ fi
 # Homebrew
 if [[ -d /opt/homebrew/bin ]]; then
     export PATH="/opt/homebrew/bin:$PATH"
-    HOMEBREW_GITHUB_API_TOKEN='{{ onepasswordRead "op://jdc3emtdvytbu3zz7q3iebne4q/6gs2v2ehe4k74q6u3yez4b65ii/password" "C4SXB3KJ45CXLDMVFFD3WPQC7U" }}'
+    # Written separately so that this file can be rendered without 1Password
+    [[ ! -f "${ZDOTDIR:-$HOME}/.secrets.zsh" ]] || source "${ZDOTDIR:-$HOME}/.secrets.zsh"
 fi
 
 ## CONFIGURATIONS

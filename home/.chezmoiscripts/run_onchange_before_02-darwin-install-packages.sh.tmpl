@@ -1,12 +1,8 @@
-{{- if and (eq .chezmoi.os "darwin") (hasKey .packages "darwin") -}}
+{{- if and (eq .chezmoi.os "darwin") (hasKey .packages "darwin") (dig "steps" "packages" false .) -}}
 #!{{ lookPath "sh" }}
 
 # packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
 
-read -p "Going to install packages! skip? (y/n): " yn
-if [[ "$yn" =~ ^[Yy]$ ]]; then
-  echo "Skipping..."
-else
 {{ $xcode_id := "497799835" -}}
 {{ if hasKey .packages.darwin "universal" }}
 {{ if .brewcasks -}}
@@ -22,7 +18,7 @@ EOF
 # Generate the tap & formulas Brewfile content dynamically and store it in a variable
 brewfile_content=$(cat <<EOF
 {{ range .packages.darwin.universal.taps -}}
-tap {{ . | quote }}
+tap {{ .name | quote }}{{ with .trusted }}, trusted: { {{ .kind }}: {{ .item | quote }} }{{ end }}
 {{ end -}}
 
 {{ range .packages.darwin.universal.brews -}}
@@ -122,8 +118,6 @@ asdf install {{ $plugin }} {{ . }}  # Use the $plugin variable
 
 
 {{ if and (.environment.work) (hasKey .packages.darwin "work") }}
-HOMEBREW_GITHUB_API_TOKEN='{{ onepasswordRead "op://jdc3emtdvytbu3zz7q3iebne4q/6gs2v2ehe4k74q6u3yez4b65ii/password" "C4SXB3KJ45CXLDMVFFD3WPQC7U" }}'
-
 {{ if .brewcasks -}}
 # First check missing and outdated casks
 brewfile_cask_content=$(cat <<EOF
@@ -137,7 +131,7 @@ EOF
 # Generate the tap & formulas Brewfile content dynamically and store it in a variable
 brewfile_content=$(cat <<EOF
 {{ range .packages.darwin.work.taps -}}
-tap {{ . | quote }}
+tap {{ .name | quote }}{{ with .trusted }}, trusted: { {{ .kind }}: {{ .item | quote }} }{{ end }}
 {{ end -}}
 
 {{ range .packages.darwin.work.brews -}}
@@ -237,8 +231,6 @@ asdf install {{ $plugin }} {{ . }}  # Use the $plugin variable
 
 
 {{ if and (.environment.personal) (hasKey .packages.darwin "personal") }}
-HOMEBREW_GITHUB_API_TOKEN='{{ onepasswordRead "op://jdc3emtdvytbu3zz7q3iebne4q/6gs2v2ehe4k74q6u3yez4b65ii/password" "C4SXB3KJ45CXLDMVFFD3WPQC7U" }}'
-
 {{ if .brewcasks -}}
 # First check missing and outdated casks
 brewfile_cask_content=$(cat <<EOF
@@ -252,7 +244,7 @@ EOF
 # Generate the tap & formulas Brewfile content dynamically and store it in a variable
 brewfile_content=$(cat <<EOF
 {{ range .packages.darwin.personal.taps -}}
-tap {{ . | quote }}
+tap {{ .name | quote }}{{ with .trusted }}, trusted: { {{ .kind }}: {{ .item | quote }} }{{ end }}
 {{ end -}}
 
 {{ range .packages.darwin.personal.brews -}}
@@ -349,6 +341,5 @@ asdf install {{ $plugin }} {{ . }}  # Use the $plugin variable
 {{ end -}}
 
 {{ end }}
-fi
 
 {{ end }}

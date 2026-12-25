@@ -8,7 +8,9 @@ packages:
     # ── Universal (get installed before the other packages) ──────────────
     universal:
         taps:
-            - "DomT4/autoupdate"
+            # Homebrew 6 loads third-party taps only when they are trusted. Trust just the item we use.
+            - name: "domt4/autoupdate"
+              trusted: { kind: "command", item: "autoupdate" }
             #- "homebrew/bundle"
         brews:
             - "powerlevel10k"
@@ -107,8 +109,10 @@ packages:
                   - "latest"
     personal:
         taps:
-          - "ttscoff/thelab"
-          - "smithclay/tap"
+          - name: "ttscoff/thelab"
+            trusted: { kind: "formula", item: "gather-cli" }
+          - name: "smithclay/tap"
+            trusted: { kind: "formula", item: "claudetainer" }
         brews:
           - "gather-cli"
           - "claudetainer"
