@@ -67,3 +67,12 @@ bindkey '^[OA' atuin-up-search
 
 # To customize prompt, run `p10k configure` or edit "${ZDOTDIR:-$HOME}"/.p10k.zsh.
 [[ ! -f "${ZDOTDIR:-$HOME}"/.p10k.zsh ]] || source "${ZDOTDIR:-$HOME}"/.p10k.zsh
+{{- /* Docker Desktop appends this block itself. Keep it last and word for word, so chezmoi and Docker Desktop agree on the file. */ -}}
+{{- $dockerCompletions := joinPath .chezmoi.homeDir ".docker" "completions" }}
+{{- if stat $dockerCompletions }}
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=({{ $dockerCompletions }} $fpath)
+autoload -Uz compinit
+compinit
+# End of Docker CLI completions
+{{- end }}

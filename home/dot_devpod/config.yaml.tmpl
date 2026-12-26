@@ -1,9 +1,18 @@
+{{- /* Keep the time DevPod already recorded, so that repeat runs change nothing. */ -}}
+{{- $config := joinPath .chezmoi.destDir ".devpod" "config.yaml" }}
+{{- $created := "" }}
+{{- if stat $config }}
+{{-   $created = include $config | regexFind "creationTimestamp: *[^ \\r\\n]+" | trimPrefix "creationTimestamp:" | trim }}
+{{- end }}
+{{- if not $created }}
+{{-   $created = now.UTC.Format "2006-01-02T15:04:05Z" }}
+{{- end -}}
 contexts:
   default:
     defaultProvider: docker
     providers:
       docker:
-        creationTimestamp: {{ output "date" "+%Y-%m-%dT%H:%M:%SZ" | trim }}
+        creationTimestamp: {{ $created }}
         initialized: true
         options:
           DOCKER_BUILDER:
