@@ -32,17 +32,23 @@ if [ -d "$HOME/Library/Application Support/Sublime Text/Packages/User" ]; then
   fi
 fi
 
+# Alfred's app name carries its major version, so use the newest one installed
+alfred_app=$(ls -d "/Applications/Alfred "[0-9]*.app 2>/dev/null | sort -V | tail -n 1)
+
+if [ -z "$alfred_app" ]; then
+  echo "Alfred is not installed, skipping its settings"
+else
 if [ ! -d "$HOME/Library/Application Support/Alfred" ]; then
   echo "*******************************************************************************"
   echo "*******************************************************************************"
   echo "*******************************************************************************"
-  echo "**** Alfred 5 App will be opened when you press the Enter button           ****"
+  echo "**** Alfred will be opened when you press the Enter button                 ****"
   echo "**** Please click Configure & paste the opened license contents & continue ****"
   echo "**** Then click Quit                                                       ****"
   echo "*******************************************************************************"
   echo "*******************************************************************************"
   echo "*******************************************************************************"
-  open "/Applications/Alfred 5.app"
+  open "$alfred_app"
   # Wait for 2 seconds
   sleep 2
   open "$HOME/content/licenses/alfred.license.txt"
@@ -63,13 +69,14 @@ if [ -d "$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences" ]; t
     echo "alfred settings linked"
 
     echo -n "after you'll hit enter, alfred openes - paste the license and continue"
-    open -a "/Applications/Alfred 5.app"
+    open -a "$alfred_app"
     # Wait for 2 seconds
     sleep 2
     osascript -e 'tell application "System Events" to keystroke "," using {command down}'
     open "$HOME/content/licenses/alfred.license.txt"
     read
   fi
+fi
 fi
 
 # List of keywords to search for

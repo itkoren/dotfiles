@@ -1,24 +1,10 @@
-{{ if eq .chezmoi.os "darwin" -}}
+{{- if and (eq .chezmoi.os "darwin") (dig "steps" "dmgs" false .) -}}
 #!{{ lookPath "sh" }}
 
-read -p "Going to install downloaded dmg files! skip? (y/n): " yn
-if [[ "$yn" =~ ^[Yy]$ ]]; then
-    echo "Skipping..."
-else
-    source "$HOME/.config/zsh/conf.d/functions/.dmg.sh"
+# dmgs.yaml hash: {{ include ".chezmoidata/dmgs.yaml" | sha256sum }}
+source "$HOME/.config/zsh/conf.d/functions/.dmg.sh"
 
-    # Path to the Downloads directory
-    downloads_dir=~/Downloads
-
-    # List all .dmg files in the Downloads directory and loop through them
-    for dmg_file in "$downloads_dir"/*.dmg; do
-        if [[ -f "$dmg_file" ]]; then  # Check if it's a regular file
-            echo "Installing $dmg_file..."
-            dmginstall "$dmg_file"  # Call your dmginstall function for each file
-        fi
-    done
-
-    echo "All dmg installations complete."
-fi
-
+{{ range .dmgs.darwin -}}
+dmginstall "$HOME/Downloads/{{ .file }}"
+{{ end -}}
 {{ end -}}

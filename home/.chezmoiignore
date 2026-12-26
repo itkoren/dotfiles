@@ -4,6 +4,11 @@
 
 {{ template "ignore_global.tmpl" . }}
 
+# Unattended run: ordinary config files only
+{{- if env "DOTFILES_UNATTENDED" }}
+{{ template "ignore_unattended.tmpl" . }}
+{{- end }}
+
 # Linux only
 {{- if ne .chezmoi.os "linux" }}
 {{ template "ignore_linux.tmpl" }}

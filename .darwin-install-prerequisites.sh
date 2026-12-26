@@ -1,81 +1,53 @@
 #!/bin/bash
-set -ex
+# chezmoi runs this before every command that reads the source state, including
+# `chezmoi diff` and `chezmoi status`. It must be silent and quick when there is
+# nothing to install, and must never wait for input in an unattended run.
+set -euo pipefail
 
-function force_install_prerequisite() {
-    local prerequisite="$1"
-    local is_cask="$2"
-    if [ -n "$is_cask" ]; then
-        if ! brew install --cask "$prerequisite" > /dev/null 2>&1; then
-            read -p "$prerequisite is already installed, would you like to re-install it? (y/n): " yn
-            if [[ "$yn" =~ ^[Yy]$ ]]; then
-                brew install --cask --force "$prerequisite"
-            fi
-        fi
-    else
-        if ! brew install "$prerequisite" > /dev/null 2>&1; then
-            read -p "$prerequisite is already installed, would you like to re-install it? (y/n): " yn
-            if [[ "$yn" =~ ^[Yy]$ ]]; then
-                brew install --force "$prerequisite"
-            fi
-        fi
-    fi
-}
+# Background jobs start with a minimal PATH
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-function install_prerequisite() {
-    local prerequisite="$1"
-    local is_tap="$2"
-    local is_cask="$3"
+missing=()
+[ -d "/Applications/1Password.app" ] || missing+=("1password")
+command -v op >/dev/null 2>&1 || missing+=("1password-cli")
+command -v delta >/dev/null 2>&1 || missing+=("git-delta")
+command -v age >/dev/null 2>&1 || missing+=("age")
 
-    if [ -n "$is_tap" ]; then
-        brew tap "$prerequisite"
-    elif [ -n "$is_cask" ]; then
-        if ! brew list --cask "$prerequisite" > /dev/null 2>&1; then
-            force_install_prerequisite "$prerequisite" 1
-        else
-            read -p "$prerequisite is already installed, would you like to re-install it? (y/n): " yn
-            if [[ "$yn" =~ ^[Yy]$ ]]; then
-                brew install --cask --force "$prerequisite"
-            fi
-        fi
-    else
-        if ! brew list "$prerequisite" > /dev/null 2>&1; then
-            force_install_prerequisite "$prerequisite" ""
-        else
-            read -p "$prerequisite is already installed, would you like to re-install it? (y/n): " yn
-            if [[ "$yn" =~ ^[Yy]$ ]]; then
-                brew install --force "$prerequisite"
-            fi
-        fi
-    fi
-}
+if [ ${#missing[@]} -eq 0 ]; then
+    exit 0
+fi
 
-case "$(uname -s)" in
-Darwin)
-    install_prerequisite "1password/tap" 1 ""
-    install_prerequisite "1password" "" 1
-    install_prerequisite "1password-cli" "" ""
-    install_prerequisite "git-delta" "" ""
-    install_prerequisite "age" "" ""
-    ;;
-*)
-    echo "unsupported OS"
-    exit 1
-    ;;
+if [ -n "${DOTFILES_UNATTENDED:-}" ]; then
+    echo "Not installed, run 'chezmoi apply' at this machine: ${missing[*]}" >&2
+    exit 0
+fi
+
+# Keep stdout clean, because chezmoi commands such as `chezmoi cat` write to it
+for prerequisite in "${missing[@]}"; do
+    case "$prerequisite" in
+    1password | 1password-cli) brew install --cask "$prerequisite" >&2 ;;
+    *) brew install "$prerequisite" >&2 ;;
+    esac
+done
+
+# Signing in to 1Password is only needed right after it was installed
+case " ${missing[*]} " in
+*" 1password "* | *" 1password-cli "*) ;;
+*) exit 0 ;;
 esac
 
-# Post-installation instructions
-echo "***************************************************************************"
-echo "***************************************************************************"
-echo "***************************************************************************"
-echo "**** 1Password App will be opened when you press the Enter button      ****"
-echo "**** Please log into all accounts and set the following:               ****"
-echo "**** - Settings>Security>Unlock activate Touch ID                      ****"
-echo "**** - Settings>Security>Unlock activate Apple Watch                   ****"
-echo "**** - Settings>Developer>CLI activate Integrate with 1Password CLI    ****"
-echo "**** - Settings>Developer>SSH Agent Set up the SSH Agent               ****"
-echo "***************************************************************************"
-echo "***************************************************************************"
-echo "***************************************************************************"
+cat >&2 <<'EOF'
+***************************************************************************
+**** 1Password will now open.                                          ****
+**** Please log into all accounts and set the following:               ****
+**** - Settings>Security>Unlock activate Touch ID                      ****
+**** - Settings>Security>Unlock activate Apple Watch                   ****
+**** - Settings>Developer>CLI activate Integrate with 1Password CLI    ****
+**** - Settings>Developer>SSH Agent Set up the SSH Agent               ****
+***************************************************************************
+EOF
 open "/Applications/1Password.app"
-read -p "Press any key to continue." -n 1 -r
-echo
+if { : </dev/tty; } 2>/dev/null; then
+    read -p "Press any key to continue." -n 1 -r </dev/tty
+    echo >&2
+fi

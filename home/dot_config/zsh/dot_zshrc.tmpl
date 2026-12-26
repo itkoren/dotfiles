@@ -15,7 +15,6 @@ fi
 # Homebrew
 if [[ -d /opt/homebrew/bin ]]; then
     export PATH="/opt/homebrew/bin:$PATH"
-    HOMEBREW_GITHUB_API_TOKEN='{{ onepasswordRead "op://jdc3emtdvytbu3zz7q3iebne4q/6gs2v2ehe4k74q6u3yez4b65ii/password" "C4SXB3KJ45CXLDMVFFD3WPQC7U" }}'
 fi
 
 ## CONFIGURATIONS
@@ -66,3 +65,12 @@ bindkey '^[OA' atuin-up-search
 
 # To customize prompt, run `p10k configure` or edit "${ZDOTDIR:-$HOME}"/.p10k.zsh.
 [[ ! -f "${ZDOTDIR:-$HOME}"/.p10k.zsh ]] || source "${ZDOTDIR:-$HOME}"/.p10k.zsh
+{{- /* Docker Desktop appends this block itself. Keep it last and word for word, so chezmoi and Docker Desktop agree on the file. */ -}}
+{{- $dockerCompletions := joinPath .chezmoi.homeDir ".docker" "completions" }}
+{{- if stat $dockerCompletions }}
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=({{ $dockerCompletions }} $fpath)
+autoload -Uz compinit
+compinit
+# End of Docker CLI completions
+{{- end }}

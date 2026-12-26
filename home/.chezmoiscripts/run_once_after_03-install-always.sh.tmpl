@@ -1,17 +1,10 @@
-{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
+{{- if and (or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux")) (or (dig "steps" "devbox" false .) (dig "steps" "delta" false .)) -}}
 #!{{ lookPath "sh" }}
 
-read -p "Going to install devbox! skip? (y/n): " yn
-if [[ "$yn" =~ ^[Yy]$ ]]; then
-    echo "Skipping..."
-else
-    curl -fsSL https://get.jetify.com/devbox | bash
-fi
-
-read -p "Going to install delta! skip? (y/n): " yn
-if [[ "$yn" =~ ^[Yy]$ ]]; then
-    echo "Skipping..."
-else
-    curl -fsSL https://delta.dev/install.sh | bash
-fi
+{{ if dig "steps" "devbox" false . -}}
+curl -fsSL https://get.jetify.com/devbox | bash
+{{ end -}}
+{{ if dig "steps" "delta" false . -}}
+curl -fsSL https://delta.dev/install.sh | bash
+{{ end -}}
 {{ end -}}

@@ -22,7 +22,7 @@
 {{   $brewcasks = promptBoolOnce . "brewcasks" "Install brew casks" true }}
 {{ end }}
 
-{{ $hosttype := promptChoiceOnce . "host-type" "Host Type" (list "personal" "work") "personal" }}
+{{ $hosttype := promptChoiceOnce . "hosttype" "Host Type" (list "personal" "work") "personal" }}
 {{ $osID := .chezmoi.os }}
 {{ if (and (eq .chezmoi.os "linux") (hasKey .chezmoi.osRelease "id")) }}
 {{   $osID = printf "%s-%s" .chezmoi.os .chezmoi.osRelease.id }}
@@ -39,6 +39,22 @@
 {{   $chassisType = (output "hostnamectl" "--json=short" | mustFromJson).Chassis }}
 {{ else if eq .chezmoi.os "windows" }}
 {{   $chassisType = (output "powershell.exe" "-NoProfile" "-NonInteractive" "-Command" "if ((Get-CimInstance -Class Win32_Battery | Measure-Object).Count -gt 0) { Write-Output 'laptop' } else { Write-Output 'desktop' }") | trim }}
+{{ end }}
+
+{{/* Setup steps: asked once here, stored in the config, never asked again during apply */}}
+{{ $steps := dict }}
+{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") }}
+{{   $_ := set $steps "packages" (promptBoolOnce . "steps.packages" "Install packages" true) }}
+{{   $_ := set $steps "devbox" (promptBoolOnce . "steps.devbox" "Install devbox" true) }}
+{{   $_ := set $steps "delta" (promptBoolOnce . "steps.delta" "Install delta" true) }}
+{{ end }}
+{{ if eq .chezmoi.os "darwin" }}
+{{   $_ := set $steps "macos_defaults" (promptBoolOnce . "steps.macos_defaults" "Configure macOS settings" true) }}
+{{   $_ := set $steps "dmgs" (promptBoolOnce . "steps.dmgs" "Install apps from downloaded disk images" true) }}
+{{   $_ := set $steps "paid_apps" (promptBoolOnce . "steps.paid_apps" "Install encrypted paid apps" true) }}
+{{   $_ := set $steps "licenses" (promptBoolOnce . "steps.licenses" "Decrypt license files" true) }}
+{{   $_ := set $steps "working_dirs" (promptBoolOnce . "steps.working_dirs" "Create working directories" true) }}
+{{   $_ := set $steps "brew_autoupdate_hours" (promptIntOnce . "steps.brew_autoupdate_hours" "Hours between automatic brew updates (0 = off)" 0) }}
 {{ end }}
 
 {{ $powershellPath := lookPath "powershell" }}
@@ -103,6 +119,11 @@ encryption = "age"
   personal = {{ eq $hosttype "personal" }}
   work = {{ eq $hosttype "work" }}
 
+[data.steps]
+{{- range $step, $value := $steps }}
+  {{ $step }} = {{ $value }}
+{{- end }}
+
 {{ if $tasks  }}
 [hooks.init.pre]
   command = "task"
@@ -118,8 +139,8 @@ encryption = "age"
 {{ end }}
 
 [git]
-  autoCommit = true
-  autoPush = true
+  autoCommit = false
+  autoPush = false
 
 [diff]
   pager = "delta"
