@@ -56,7 +56,7 @@ To apply only the ordinary config files, with no scripts and without unlocking 1
 DOTFILES_UNATTENDED=1 chezmoi apply --no-tty
 ```
 
-This skips every script, `~/.config/age/key.txt` and `~/.config/zsh/.secrets.zsh`. Run a normal `chezmoi apply` at the machine for those.
+This skips every script and `~/.config/age/key.txt`. Run a normal `chezmoi apply` at the machine for those.
 
 ## 🛠️ Update & Test 🧪
 

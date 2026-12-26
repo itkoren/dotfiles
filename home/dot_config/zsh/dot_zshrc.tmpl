@@ -15,8 +15,6 @@ fi
 # Homebrew
 if [[ -d /opt/homebrew/bin ]]; then
     export PATH="/opt/homebrew/bin:$PATH"
-    # Written separately so that this file can be rendered without 1Password
-    [[ ! -f "${ZDOTDIR:-$HOME}/.secrets.zsh" ]] || source "${ZDOTDIR:-$HOME}/.secrets.zsh"
 fi
 
 ## CONFIGURATIONS
